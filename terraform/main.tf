@@ -31,7 +31,7 @@ provider "aws" {
 
 # 1. The bucket.
 resource "aws_s3_bucket" "store" {
-  bucket        = "store-site-tf"
+  bucket = "store-site-tf"
   force_destroy = true # let destroy delete it even if it still holds files
 
   tags = {
