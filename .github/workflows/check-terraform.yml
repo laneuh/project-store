@@ -1,0 +1,25 @@
+# check-terraform.yml: checks the Terraform files every time you push.
+# It never builds anything. It only checks that the code is tidy and valid.
+name: Check Terraform               # the workflow's name in the Actions tab
+on: [push, workflow_dispatch]       # every push, or "Run workflow" by hand
+jobs:
+  terraform:
+    runs-on: ubuntu-latest          # a new Ubuntu Linux virtual machine from GitHub
+    defaults:
+      run:
+        working-directory: terraform   # run every command inside the terraform folder
+    steps:
+      - name: Get the repo's files
+        uses: actions/checkout@v7
+
+      - name: Install Terraform     # HashiCorp's own action puts terraform on the runner
+        uses: hashicorp/setup-terraform@v4
+
+      - name: Formatting (terraform fmt -check)
+        run: terraform fmt -check -diff   # fails if any file isn't in standard format; -diff shows what's wrong
+
+      - name: Get the provider (terraform init)
+        run: terraform init -backend=false -input=false   # download the AWS provider; no state needed
+
+      - name: Check the code (terraform validate)
+        run: terraform validate     # fails on typos, unknown arguments and broken references
